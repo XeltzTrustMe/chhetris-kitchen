@@ -136,12 +136,36 @@ dialog{border:0;border-radius:18px;background:var(--surface);color:var(--ink);pa
 dialog::backdrop{background:rgb(0 0 0/.45)}
 @media(max-width:760px){.hero,.body,.extras,.scaler{grid-template-columns:1fr}.nut{grid-template-columns:repeat(3,minmax(0,1fr))}.hero .gal{order:-1}}
 @media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card h3{font-size:16px}ul.ing li{grid-template-columns:5rem minmax(0,1fr)}}
+/* sign up / log in */
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px 16px}
+#auth[hidden]{display:none}
+body.locked{overflow:hidden}
+.authbox{width:100%;max-width:400px;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:24px 22px;display:grid;gap:14px}
+.authbox .sc{font-family:var(--s);color:var(--orange);font-size:22px}
+.authbox h2{font-family:var(--d);color:var(--brown);font-size:30px;margin:0;line-height:1.1}
+.authbox p{margin:0;color:var(--muted);font-size:14px}
+.authbox .btn{justify-content:center;width:100%}
+.authbox .err{color:#b3261e;font-size:14px;min-height:1em}
+.authbox .sw{text-align:center;font-size:14px}
+.authbox .sw a{color:var(--orange);font-weight:600}
+#userChip{font-size:14px;opacity:.95}
 </style>
 </head>
 <body>
+<div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="authH"><form class="authbox" id="authF" novalidate>
+  <div><span class="sc">Recipes mine</span><h2 id="authH">Create your account</h2></div>
+  <p id="authP">Sign up to open the Chhetris Kitchen recipe book.</p>
+  <div class="f" id="aNameF"><label for="aName">Your name</label><input id="aName" autocomplete="name" placeholder="Asha"></div>
+  <div class="f"><label for="aMail">Email</label><input id="aMail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+  <div class="f"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+  <div class="f" id="aPass2F"><label for="aPass2">Confirm password</label><input id="aPass2" type="password" autocomplete="new-password"></div>
+  <div class="err" id="aErr" role="alert"></div>
+  <button class="btn pri" type="submit" id="aGo">Sign up</button>
+  <div class="sw" id="aSw"></div>
+</form></div>
 <header class="top"><div class="wrap">
   <div class="brand"><div><span class="sc">Recipes mine</span><h1>Chhetris Kitchen</h1></div>
-  <nav class="topnav"><a class="btn" href="#shop" id="shopBtn">Shopping list</a><a class="btn pri" href="#add" id="addBtn" hidden>+ Add recipe</a></nav></div>
+  <nav class="topnav"><a class="btn" href="#shop" id="shopBtn">Shopping list</a><a class="btn pri" href="#add" id="addBtn" hidden>+ Add recipe</a><button class="btn" id="outBtn" hidden>Log out</button></nav><span id="userChip"></span></div>
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
   <input id="q" type="search" placeholder="Search recipes or ingredients: ragi, muffin, paneer…" autocomplete="off" aria-label="Search recipes"></div>
 </div></header>
@@ -419,6 +443,42 @@ async function save(id,data){docs[id]=JSON.parse(JSON.stringify(data));if(db)awa
 let stT=null;function saveSt(){clearTimeout(stT);stT=setTimeout(async()=>{try{if(db&&uid)await db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(st)));else localStorage.setItem('ck-state',JSON.stringify(st))}catch(e){}},500)}
 function ask(t){return new Promise(res=>{const d=$('#dlg');$('#dlgMsg').textContent=t;d.showModal();$('#dlgYes').onclick=()=>{d.close();res(true)};$('#dlgNo').onclick=()=>{d.close();res(false)}})}
 
+/* ---------- sign up / log in (stored on this device) ---------- */
+const AK='ck-users',SK='ck-session';
+const users=()=>{try{return JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){return{}}};
+async function hashPw(pw,salt){const s=salt+'|'+pw;
+  try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 'f'+(h2>>>0).toString(16)+(h1>>>0).toString(16)}
+function signedIn(u){const n=(users()[u]||{}).name||u;$('#auth').hidden=true;document.body.classList.remove('locked');
+  $('#userChip').textContent='Hi, '+n.split(' ')[0];$('#outBtn').hidden=false}
+function authShow(mode){const up=mode!=='in';$('#auth').hidden=false;document.body.classList.add('locked');
+  $('#userChip').textContent='';$('#outBtn').hidden=true;
+  $('#authH').textContent=up?'Create your account':'Welcome back';
+  $('#authP').textContent=up?'Sign up to open the Chhetris Kitchen recipe book.':'Log in to open the Chhetris Kitchen recipe book.';
+  $('#aNameF').hidden=!up;$('#aPass2F').hidden=!up;$('#aGo').textContent=up?'Sign up':'Log in';
+  $('#aPass').autocomplete=up?'new-password':'current-password';$('#aPass').value='';$('#aPass2').value='';$('#aErr').textContent='';
+  $('#aSw').innerHTML=up?'Already have an account? <a href="#" id="aTo">Log in</a>':'New here? <a href="#" id="aTo">Create an account</a>';
+  $('#aTo').onclick=e=>{e.preventDefault();authShow(up?'in':'up')};
+  $('#authF').dataset.mode=up?'up':'in';setTimeout(()=>(up?$('#aName'):$('#aMail')).focus(),50)}
+$('#authF').onsubmit=async e=>{e.preventDefault();const up=$('#authF').dataset.mode==='up',err=m=>{$('#aErr').textContent=m};
+  const name=$('#aName').value.trim(),mail=$('#aMail').value.trim().toLowerCase(),pw=$('#aPass').value;
+  if(up&&!name)return err('Please enter your name.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return err('Please enter a valid email.');
+  if(pw.length<6)return err('The password needs at least 6 characters.');
+  const all=users();
+  if(up){if(pw!==$('#aPass2').value)return err('The two passwords don’t match.');
+    if(all[mail])return err('There is already an account with this email. Log in instead.');
+    const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    all[mail]={name,salt,hash:await hashPw(pw,salt),created:new Date().toISOString()};
+    try{localStorage.setItem(AK,JSON.stringify(all))}catch(x){return err('Could not save your account on this device.')}}
+  else{const u=all[mail];if(!u)return err('No account with this email on this device. Create one first.');
+    if(await hashPw(pw,u.salt)!==u.hash)return err('Wrong password. Try again.')}
+  localStorage.setItem(SK,mail);signedIn(mail)};
+$('#outBtn').onclick=async()=>{if(!await ask('Log out of Chhetris Kitchen?'))return;localStorage.removeItem(SK);authShow('in')};
+function authGate(){const s=localStorage.getItem(SK);if(s&&users()[s])signedIn(s);else authShow(Object.keys(users()).length?'in':'up')}
+
 /* ---------- routing ---------- */
 let lastHash=null;
 function route(){const h=location.hash.slice(1);const same=h===lastHash;lastHash=h;
@@ -432,8 +492,9 @@ $('#view').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(
   try{base=JSON.parse($('#data').textContent)}catch(e){$('#view').innerHTML='<p class="empty">The recipe book could not load. Reload the page to try again.</p>';return}
   try{st={...st,...JSON.parse(localStorage.getItem('ck-state')||'{}')}}catch(e){}
   if(LOCAL){
+    authGate();
     try{idb=await idbOpen();docs=await idbAll('recipes');const ph=await idbAll('photos');for(const k in ph)purl[k]=URL.createObjectURL(ph[k]);
-      assets=localAssets;canWrite=true;$('#addBtn').hidden=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}
+      assets=null;canWrite=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}
     route();return}
   route();
   const C=window.claude;if(!C||!C.use)return;
