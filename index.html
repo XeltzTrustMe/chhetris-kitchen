@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chhetris Kitchen</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:title" content="Chhetris Kitchen">
+<meta property="og:image" content="https://chhetriskitchen.com/img/logo-full.jpg">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE: warm, homely, a family cook's own book
@@ -26,6 +31,7 @@ button{cursor:pointer}
 header.top{background:var(--orange);color:var(--on);padding:22px 0 26px}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .brand h1{font-family:var(--d);text-transform:uppercase;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;letter-spacing:.01em}
+.brand .logo{display:flex;align-items:center;gap:14px}.brand .logo img{width:64px;height:64px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none}@media(max-width:520px){.brand .logo img{width:48px;height:48px;border-radius:12px}}
 .brand .sc{font-family:var(--s);font-size:22px;opacity:.9}
 .topnav{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
@@ -192,7 +198,7 @@ ul.ing li,ol.steps li,.extras aside,.stats,.mynotes{break-inside:avoid}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><div><span class="sc">Recipes mine</span><h1>Chhetris Kitchen</h1></div>
+  <div class="brand"><div class="logo"><img src="img/logo.png" alt="Chhetris Kitchen logo"><div><span class="sc">Recipes mine</span><h1>Chhetris Kitchen</h1></div></div>
   <nav class="topnav"><a class="btn" href="#shop" id="shopBtn">Shopping list</a><a class="btn pri" href="#add" id="addBtn" hidden>+ Add recipe</a></nav></div>
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
   <input id="q" type="search" placeholder="Search recipes or ingredients: ragi, muffin, paneer…" autocomplete="off" aria-label="Search recipes"></div>
