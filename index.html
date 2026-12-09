@@ -222,7 +222,7 @@ const ICON={instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const socials=()=>SOCIAL.filter(x=>/^(https:\/\/|mailto:)/.test(x[2]));
 const handle=u=>{if(u.startsWith('mailto:'))return u.slice(7);try{const p=new URL(u).pathname.split('/').filter(Boolean)[0];return p&&!/\.php$/.test(p)?'@'+p.replace(/^@/,''):'Chhetris Kitchen'}catch(e){return u}};
 function footer(){const s=socials();
-  $('#foot').innerHTML=`<span class="sc">Recipes mine</span>Chhetris Kitchen, a family cook's own book.${s.length?`<div class="soc">${s.map(([k,l,u])=>`<a href="${esc(u)}" ${k==='email'?'':'target="_blank"'} rel="noopener" aria-label="${esc(l)}" title="${esc(l)}">${ICON[k]}</a>`).join('')}</div>Follow along for new recipes.${s.some(x=>x[0]==='email')?`<br><a href="${esc(s.find(x=>x[0]==='email')[2])}" style="color:var(--orange);font-weight:600">${esc(handle(s.find(x=>x[0]==='email')[2]))}</a>`:''}`:''}`}
+  $('#foot').innerHTML=`<span class="sc">Recipes mine</span>Chhetris Kitchen, a family cook's own book.${s.length?`<div class="soc">${s.map(([k,l,u])=>`<a href="${esc(u)}" ${k==='email'?'':'target="_blank"'} rel="noopener" aria-label="${esc(l)}" title="${esc(l)}">${ICON[k]}</a>`).join('')}</div>Follow along for new recipes.${s.some(x=>x[0]==='email')?`<br><a href="${esc(s.find(x=>x[0]==='email')[2])}" style="color:var(--orange);font-weight:600">${esc(handle(s.find(x=>x[0]==='email')[2]))}</a>`:''}`:''}<br><a href="privacy.html" style="color:var(--muted);font-size:13px">Privacy policy</a>`}
 let base=[],docs={},db=null,assets=null,sample=null,uid=null,canWrite=false,st={fav:[],shop:[],notes:{},recent:[]};
 let filter='all',scale={},done={},photoTarget=null;
 
