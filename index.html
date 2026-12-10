@@ -39,7 +39,7 @@ header .btn{background:transparent;border-color:color-mix(in srgb,var(--on) 55%,
 header .btn.pri{background:var(--on);color:var(--orange);border-color:var(--on)}
 .search{margin-top:16px;position:relative}
 .search input{width:100%;height:54px;border-radius:16px;border:0;padding:0 18px 0 48px;font-size:17px;background:var(--surface);color:var(--ink);box-shadow:0 6px 20px rgb(0 0 0/.15)}
-.search svg{position:absolute;left:16px;top:16px;width:22px;height:22px;color:var(--muted)}
+.search>svg{position:absolute;left:16px;top:16px;width:22px;height:22px;color:var(--muted)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:14px;font-weight:600;color:var(--brown)}
 .chip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:var(--bg)}
@@ -164,11 +164,101 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 #sbs .cur p{font-size:clamp(21px,3.6vw,28px);line-height:1.45;margin:0}
 #sbs .nav{display:flex;gap:10px;justify-content:space-between;max-width:760px;width:100%;margin:0 auto}
 #sbs .nav .btn{flex:1;justify-content:center;min-height:56px;font-size:18px}
-/* header logo: transparent CK monogram, large on the left */
-.brand{align-items:center}
-.brand .logo{display:flex;align-items:center;gap:18px}
-.brand .logo img{width:132px;height:auto;flex:none;filter:drop-shadow(0 3px 6px rgb(0 0 0/.35))}
-@media(max-width:520px){.brand .logo img{width:88px}.brand .logo{gap:12px}}
+/* ===== Header, menus and home layout (ideas from big recipe sites, in our orange) ===== */
+header.top{padding:0;position:relative;z-index:30}
+.hbar{display:flex;align-items:center;gap:22px;padding-top:16px;padding-bottom:16px}
+.brand{display:block;flex:none}
+.brand .logo{display:flex;align-items:center;gap:16px;color:inherit;text-decoration:none}
+.brand .logo img{width:112px;height:auto;flex:none;filter:drop-shadow(0 3px 6px rgb(0 0 0/.35))}
+.brand h1{font-size:clamp(26px,3.4vw,40px)}
+header .search{flex:1;margin:0;display:flex;max-width:620px;margin-left:auto}
+header .search input{border-radius:10px 0 0 10px;height:50px;box-shadow:0 4px 14px rgb(0 0 0/.15)}
+header .search .sbtn{flex:none;width:56px;height:50px;border:0;border-radius:0 10px 10px 0;background:var(--brown);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgb(0 0 0/.15)}
+header .search .sbtn svg{position:static;width:22px;height:22px;color:#fff}
+.hsoc{display:flex;gap:8px;flex:none}
+.hsoc a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.16);color:var(--on);transition:background .15s}
+.hsoc a:hover{background:rgb(255 255 255/.3)}
+.hsoc svg{width:19px;height:19px}
+.burger{display:none;flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgb(255 255 255/.14);color:var(--on);place-items:center}
+.burger svg{width:24px;height:24px}
+.mainnav{background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgb(60 30 10/.08)}
+.mainnav>.wrap>ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;align-items:stretch;flex-wrap:wrap}
+.mainnav li{position:relative}
+.mainnav .top-a{display:flex;align-items:center;gap:6px;height:52px;padding:0 14px;font:700 14px/1 var(--b);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:0;background:none;cursor:pointer}
+.mainnav .top-a::after{content:"";position:absolute;left:14px;right:14px;bottom:10px;height:2px;background:var(--orange);transform:scaleX(0);transition:transform .15s}
+.mainnav li:hover>.top-a::after,.mainnav li:focus-within>.top-a::after,.mainnav .top-a.on::after{transform:scaleX(1)}
+.mainnav .top-a svg{width:12px;height:12px;opacity:.6}
+.mainnav .hl{color:var(--orange)}
+.mainnav .push{margin-left:auto}
+.dd{display:none;position:absolute;left:0;top:100%;min-width:250px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:0 0 12px 12px;box-shadow:0 14px 30px rgb(60 30 10/.18);padding:8px 0;z-index:40}
+.mainnav li:hover>.dd,.mainnav li:focus-within>.dd{display:block}
+.dd a{display:flex;justify-content:space-between;gap:16px;padding:11px 22px;color:var(--ink);text-decoration:none;font-size:16px}
+.dd a:hover{background:var(--panel);color:var(--orange)}
+.dd a small{color:var(--muted);font-size:13px}
+.dd .all{font:700 13px/1 var(--b);letter-spacing:.12em;text-transform:uppercase;border-top:1px solid var(--line);margin-top:6px;padding-top:14px}
+/* mobile drawer */
+.scrim{position:fixed;inset:0;background:rgb(20 10 5/.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.drawer{visibility:hidden;position:fixed;top:0;bottom:0;left:0;width:min(88vw,380px);background:var(--surface);z-index:61;transform:translateX(-102%);transition:transform .25s ease;overflow-y:auto;box-shadow:8px 0 30px rgb(0 0 0/.25);display:flex;flex-direction:column}
+body.menu-open .scrim{opacity:1;pointer-events:auto}
+body.menu-open .drawer{transform:none;visibility:visible}
+body.menu-open{overflow:hidden}
+.dhead{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--orange);color:var(--on)}
+.dhead img{width:54px;height:auto}
+.dhead b{font:700 20px/1 var(--d);text-transform:uppercase;flex:1}
+.dclose{width:44px;height:44px;border:0;background:rgb(255 255 255/.15);color:var(--on);border-radius:10px;font-size:26px;line-height:1}
+.dnav{padding:6px 22px 20px}
+.dnav details,.dnav>a{border-bottom:1px solid var(--line)}
+.dnav summary,.dnav>a{display:flex;justify-content:space-between;align-items:center;min-height:58px;font:700 15px/1 var(--b);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;list-style:none;cursor:pointer}
+.dnav summary::-webkit-details-marker{display:none}
+.dnav summary::after{content:"›";font-size:26px;font-weight:400;transition:transform .2s;color:var(--muted)}
+.dnav details[open] summary::after{transform:rotate(90deg)}
+.dnav details a{display:flex;justify-content:space-between;padding:11px 4px 11px 14px;color:var(--ink);text-decoration:none;font-size:16px}
+.dnav details a small{color:var(--muted)}
+.dnav details>div{padding-bottom:10px}
+.dnav .hl{color:var(--orange)}
+.dsoc{display:flex;gap:10px;padding:4px 22px 26px}
+.dsoc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--brown)}
+.dsoc svg{width:20px;height:20px}
+/* home: featured + latest */
+.feature{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:36px;margin:28px 0 8px}
+.hero-card{position:relative;display:block;border-radius:18px;overflow:hidden;min-height:380px;color:#fff;text-decoration:none;background:var(--panel)}
+.hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.hero-card:hover img{transform:scale(1.03)}
+.hero-card .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 26px;background:linear-gradient(transparent,rgb(25 10 4/.85))}
+.hero-card .kick{display:inline-block;font:700 12px/1 var(--b);letter-spacing:.14em;text-transform:uppercase;background:var(--orange);color:#fff;padding:7px 10px;border-radius:4px}
+.hero-card h2{font:700 clamp(28px,3.6vw,44px)/1.05 var(--d);text-transform:uppercase;margin:12px 0 8px}
+.hero-card p{margin:0;max-width:60ch;opacity:.92;font-size:15px}
+.latest h2{font:800 clamp(28px,3vw,38px)/1 var(--d);margin:4px 0 0;color:var(--ink);padding-bottom:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--orange),#e8a23a) 1}
+.latest a{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.latest a:hover h3{color:var(--orange)}
+.latest img{width:110px;height:78px;object-fit:cover;border-radius:8px;display:block}
+.latest .k{font:700 11px/1 var(--b);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.latest h3{font:700 17px/1.2 var(--d);margin:5px 0 0;color:var(--brown)}
+.band{background:var(--brown);color:#fff6ec;margin:30px calc(50% - 50vw) 6px}
+.band .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 30px;padding-top:18px;padding-bottom:18px}
+.band .say{font:700 clamp(20px,2.4vw,28px)/1.1 var(--d)}
+.band .say em{font-style:normal;color:#ffc36b}
+.band .bstats{display:flex;flex-wrap:wrap;gap:10px 28px}
+.band .bstats span{display:flex;align-items:center;gap:8px;font-size:15px}
+.band .bstats b{font:800 26px/1 var(--d)}
+.band .bstats i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.shelf h2 .va{margin-left:auto;font:700 13px/1 var(--b);letter-spacing:.1em;text-transform:uppercase;color:var(--orange);text-decoration:none;white-space:nowrap}
+.crumbs{margin:22px 0 0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--orange)}
+.coll h2{font:700 clamp(30px,4vw,44px)/1.05 var(--d);text-transform:uppercase;color:var(--brown);margin:8px 0 6px}
+.coll .sub{color:var(--muted);margin:0 0 22px}
+.about{max-width:760px;margin:10px auto 40px}
+.about h2{font:700 clamp(30px,4vw,44px)/1.05 var(--d);text-transform:uppercase;color:var(--brown);margin:28px 0 10px}
+.about p{font-size:17px}
+.about .soc2{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:1000px){.hsoc{display:none}}
+@media(max-width:860px){
+  .burger{display:grid}.mainnav{display:none}
+  .hbar{flex-wrap:wrap;gap:12px 14px;padding-top:12px;padding-bottom:14px}
+  .brand{flex:1;min-width:0}.brand .logo img{width:62px}.brand .logo{gap:10px}.brand h1{font-size:23px}.brand .sc{font-size:18px}
+  header .search{flex-basis:100%;max-width:none;order:5}
+  .feature{grid-template-columns:1fr;gap:22px}.hero-card{min-height:300px}}
+@media print{.drawer,.scrim,.band,.feature{display:none!important}}
 @media print{
 :root{color-scheme:light;--bg:#fff;--surface:#fff;--panel:#fbe7d1;--ink:#241208;--muted:#5d4436;--line:#d9b896;--orange:#c2531b;--on:#fff;--brown:#5a2a14}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -201,12 +291,19 @@ ul.ing li,ol.steps li,.extras aside,.stats,.mynotes{break-inside:avoid}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="brand"><div class="logo"><img src="img/logo-mark.png" alt="Chhetris Kitchen CK monogram" width="360" height="298"><div><span class="sc">Recipes mine</span><h1>Chhetris Kitchen</h1></div></div>
-  <nav class="topnav"><a class="btn" href="#shop" id="shopBtn">Shopping list</a><a class="btn pri" href="#add" id="addBtn" hidden>+ Add recipe</a></nav></div>
-  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-  <input id="q" type="search" placeholder="Search recipes or ingredients: ragi, muffin, paneer…" autocomplete="off" aria-label="Search recipes"></div>
-</div></header>
+<header class="top">
+  <div class="wrap hbar">
+  <button class="burger" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="brand"><a class="logo" href="#" aria-label="Chhetris Kitchen home"><img src="img/logo-mark.png" alt="Chhetris Kitchen CK monogram" width="360" height="298"><div><span class="sc">Recipes mine</span><h1>Chhetris Kitchen</h1></div></a></div>
+  <form class="search" role="search" onsubmit="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+  <input id="q" type="search" placeholder="Find a recipe or ingredient" autocomplete="off" aria-label="Search recipes"><button class="sbtn" type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form>
+  <div class="hsoc" id="hsoc"></div>
+  <span hidden><a href="#shop" id="shopBtn">Shopping list</a><a href="#add" id="addBtn" hidden>+ Add recipe</a></span>
+  </div>
+  <nav class="mainnav" aria-label="Recipe categories"><div class="wrap"><ul id="mainnav"></ul></div></nav>
+</header>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true"><div class="dhead"><img src="img/logo-mark.png" alt=""><b>Chhetris Kitchen</b><button class="dclose" id="menuClose" aria-label="Close menu">×</button></div><nav class="dnav" id="dnav"></nav><div class="dsoc" id="dsoc"></div></aside>
 <main class="wrap" id="view"><p class="empty">Opening the recipe book…</p></main>
 <footer class="foot" id="foot"></footer>
 <div id="sbs" hidden role="dialog" aria-modal="true" aria-label="Step by step"></div>
@@ -289,14 +386,15 @@ function home(){
   if(q)list=list.filter(r=>q.split(/\s+/).every(w=>hay(r).includes(w)));
   const F={fav:r=>st.fav.includes(r.id),veg:r=>(r.tags||[]).includes('veg'),eggless:r=>(r.tags||[]).includes('eggless'),light:r=>(kcalPer(r)??999)<300,sugarfree:r=>(r.tags||[]).some(t=>t==='sugarfree'||t==='nosugar')};
   if(F[filter])list=list.filter(F[filter]);
-  let h='<div class="chips" role="group" aria-label="Filters">'+FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')+(list.length>1?'<button class="chip" id="surp">🎲 Surprise me</button>':'')+'</div>';
+  const plain=!q&&filter==='all';
+  let h=(plain?featured(list)+band(all()):'')+'<div class="chips" role="group" aria-label="Filters">'+FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')+(list.length>1?'<button class="chip" id="surp">🎲 Surprise me</button>':'')+'</div>';
   const byId=Object.fromEntries(all().map(r=>[r.id,r]));const rec=(st.recent||[]).map(x=>byId[x]).filter(Boolean).slice(0,4);
   if(!q&&filter==='all'&&rec.length)h+=`<section class="shelf"><h2>Recently viewed</h2><div class="grid">${rec.map(card).join('')}</div></section>`;
   if(!list.length)h+=`<p class="empty">No recipe matches${q?' “'+esc(q)+'”':''}. ${canWrite?'<a href="#add">Add it as a new recipe</a>.':''}</p>`;
   const chs=[...CHAPTERS,...new Set(list.map(r=>r.chapter).filter(c=>!CHAPTERS.includes(c)))];
   for(const c of chs){const rs=list.filter(r=>(r.chapter||'More recipes')===c||(!r.chapter&&c==='More recipes'));if(!rs.length)continue;
     rs.sort((a,b)=>(a.no||999)-(b.no||999));
-    h+=`<section class="shelf"><h2>${esc(c)} <small>${rs.length} recipe${rs.length>1?'s':''}</small></h2><div class="grid">`+rs.map(card).join('')+'</div></section>'}
+    h+=`<section class="shelf"><h2>${esc(c)} <small>${rs.length} recipe${rs.length>1?'s':''}</small>${CHAPTERS.includes(c)?`<a class="va" href="#c-ch-${cslug(c)}">View all ›</a>`:''}</h2><div class="grid">`+rs.map(card).join('')+'</div></section>'}
   const orphan=list.filter(r=>!r.chapter);if(orphan.length)h+=`<section class="shelf"><h2>More recipes</h2><div class="grid">${orphan.map(card).join('')}</div></section>`;
   h+='<p class="note" style="margin:30px 0 40px">Calories and nutrition are estimates from standard ingredient values, not lab figures.</p>';
   $('#view').innerHTML=h;
@@ -304,6 +402,60 @@ function home(){
 function card(r){const p=r.allPhotos[0];const k=kcalPer(r);
   return `<a class="card" href="#r-${esc(r.id)}"><div class="ph">${p?`<img src="${esc(p.src)}" alt="" loading="lazy">`:''}</div><div class="tx"><h3>${esc(r.title)}${st.fav.includes(r.id)?' <span class="fav">♥</span>':''}</h3><div class="meta">${k?`<span><b>${k}</b> kcal each</span>`:''}<span>Serves ${esc(r.serves)} ${esc(r.unit||'')}</span></div></div></a>`}
 
+
+/* ---------- menus and collections ---------- */
+const cslug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const CUISINE={indian:['veg-pulao','phirni','tandoori-pomfret','egg-pepper-fry','mutton-rogan-josh','saffron-rasmalai','ragi-cookies','oven-roasted-whole-chicken'],'middle-eastern':['arabic-basbousa'],italian:['focaccia','pesto-penne-pasta'],french:['french-macarons','chocolate-dipped-madeleines']};
+const inCuisine=r=>Object.keys(CUISINE).find(k=>CUISINE[k].includes(r.id))||'continental';
+const hasTag=t=>r=>(r.tags||[]).includes(t);
+const COLL={};
+const addColl=(key,group,title,sub,f)=>COLL[key]={key,group,title,sub,f};
+CHAPTERS.forEach(c=>addColl('ch-'+cslug(c),'Recipes',c,'Every recipe in this chapter of the book.',r=>r.chapter===c));
+addColl('brunch','Meals','Breakfast & Brunch','Eggs, waffles and slow weekend mornings.',r=>r.chapter==='Brunch & Eggs');
+addColl('tea','Meals','Tea-time Bakes','Muffins, cookies, bars and breads for the tea table.',r=>['Muffins & Bakes','Cookies & Bars','Breads'].includes(r.chapter));
+addColl('dinner','Meals','Lunch & Dinner','Rice, pasta, curries and roasts.',r=>['Rice, Pasta & Mains','From the Oven'].includes(r.chapter));
+addColl('dessert','Meals','Desserts','Cakes, puddings and sweet things.',r=>r.chapter==='Cakes & Puddings');
+[['indian','Indian'],['middle-eastern','Middle Eastern'],['italian','Italian'],['french','French'],['continental','Continental & Bakes']].forEach(([k,t])=>addColl('cu-'+k,'Cuisines',t,t+' recipes from our kitchen.',r=>inCuisine(r)===k));
+addColl('veg','Diet','Vegetarian','No meat or fish.',hasTag('veg'));
+addColl('nonveg','Diet','Non-vegetarian','Chicken, mutton, fish and more.',hasTag('nonveg'));
+addColl('eggless','Diet','Eggless','Made without eggs.',hasTag('eggless'));
+addColl('sugarfree','Diet','Sugar-free','No refined sugar.',r=>(r.tags||[]).some(t=>t==='sugarfree'||t==='nosugar'));
+addColl('light','Diet','Under 300 kcal','Under 300 kcal a serving.',r=>(kcalPer(r)??999)<300);
+addColl('fav','Mine','My Favourites','Recipes you have hearted on this device.',r=>st.fav.includes(r.id));
+const MENU=['Recipes','Meals','Cuisines','Diet'];
+const cnt=f=>all().filter(f).length;
+function buildMenus(){
+  const groups=MENU.map(g=>[g,Object.values(COLL).filter(c=>c.group===g&&cnt(c.f))]);
+  const chev='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 4.5 3 3 3-3"/></svg>';
+  $('#mainnav').innerHTML=groups.map(([g,cs])=>`<li><a class="top-a" href="#c-${cs[0]?cs[0].key:''}" aria-haspopup="true">${esc(g)}${chev}</a><div class="dd">${cs.map(c=>`<a href="#c-${c.key}">${esc(c.title)}<small>${cnt(c.f)}</small></a>`).join('')}${g==='Recipes'?'<a class="all" href="#c-all">View all recipes</a>':''}</div></li>`).join('')
+    +`<li><a class="top-a" href="#c-fav">Favourites</a></li><li><a class="top-a" href="#shop">Shopping list</a></li><li><a class="top-a" href="#about">About us</a></li>`
+    +(canWrite?`<li class="push"><a class="top-a hl" href="#add">+ Add recipe</a></li>`:'');
+  $('#dnav').innerHTML=groups.map(([g,cs])=>`<details><summary>${esc(g)}</summary><div>${cs.map(c=>`<a href="#c-${c.key}">${esc(c.title)}<small>${cnt(c.f)}</small></a>`).join('')}${g==='Recipes'?'<a href="#c-all"><b>View all recipes</b></a>':''}</div></details>`).join('')
+    +`<a href="#c-fav">Favourites</a><a href="#shop">Shopping list</a><a href="#about">About us</a>`+(canWrite?`<a class="hl" href="#add">+ Add recipe</a>`:'');
+  const s=socials().map(([k,l,u])=>`<a href="${esc(u)}" ${k==='email'?'':'target="_blank"'} rel="noopener" aria-label="${esc(l)}" title="${esc(l)}">${ICON[k]}</a>`).join('');
+  $('#hsoc').innerHTML=s;$('#dsoc').innerHTML=s}
+const menu=open=>{document.body.classList.toggle('menu-open',open);$('#menuBtn').setAttribute('aria-expanded',open);$('#drawer').setAttribute('aria-hidden',!open)};
+$('#menuBtn').onclick=()=>menu(true);$('#menuClose').onclick=()=>menu(false);$('#scrim').onclick=()=>menu(false);
+$('#drawer').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+function collection(key){
+  const c=key==='all'?{title:'All recipes',group:'Recipes',sub:'Every recipe in the book, by number.',f:()=>true}:COLL[key];
+  if(!c){home();return}
+  const list=all().filter(c.f).sort((a,b)=>(a.no||999)-(b.no||999));
+  $('#view').innerHTML=`<p class="crumbs"><a href="#">Home</a> › ${esc(c.group)}</p><section class="coll"><h2>${esc(c.title)}</h2><p class="sub">${esc(c.sub)} ${list.length} recipe${list.length===1?'':'s'}.</p>`
+    +(list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<p class="empty">${key==='fav'?'Tap ♡ Favourite on any recipe to keep it here.':'Nothing here yet.'}</p>`)+'</section>'}
+function about(){const s=socials();
+  $('#view').innerHTML=`<section class="about"><p class="crumbs"><a href="#">Home</a> › About us</p><h2>About Chhetris Kitchen</h2>
+  <p>Chhetris Kitchen is a family cook's own recipe book: the cakes, breads, curries and weekend brunches we make at home, written down so anyone can make them too.</p>
+  <p>Every recipe shows how many it serves, lets you scale the quantities up or down, and gives an estimate of calories per serving. Save favourites, build a shopping list, and use cooking mode to keep your screen on while you cook.</p>
+  ${s.length?`<p>Follow along for new recipes, or write to us:</p><div class="soc2">${s.map(([k,l,u])=>`<a class="btn" href="${esc(u)}" ${k==='email'?'':'target="_blank"'} rel="noopener">${l==='Email'?esc(handle(u)):esc(l)}</a>`).join('')}</div>`:''}</section>`}
+function featured(list){
+  const byNew=[...list].sort((a,b)=>(b.no||0)-(a.no||0));const top=byNew[0];if(!top)return'';
+  const p=top.allPhotos[0];
+  return `<section class="feature"><a class="hero-card" href="#r-${esc(top.id)}">${p?`<img src="${esc(p.src)}" alt="">`:''}<div class="cap"><span class="kick">Newest recipe${top.no?' · No. '+String(top.no).padStart(2,'0'):''}</span><h2>${esc(top.title)}</h2>${top.lede?`<p>${esc(top.lede)}</p>`:''}</div></a>
+  <div class="latest"><h2>The Latest</h2>${byNew.slice(1,6).map(r=>{const ph=r.allPhotos[0];return`<a href="#r-${esc(r.id)}">${ph?`<img src="${esc(ph.src)}" alt="" loading="lazy">`:'<span></span>'}<div><span class="k">${esc(r.chapter||'Recipe')}${r.no?' · No. '+String(r.no).padStart(2,'0'):''}</span><h3>${esc(r.title)}</h3></div></a>`}).join('')}</div></section>`}
+function band(list){const ch=new Set(list.map(r=>r.chapter).filter(Boolean)).size;const veg=list.filter(hasTag('veg')).length;
+  return `<div class="band"><div class="wrap"><div class="say">Home cooking, <em>tested in our kitchen</em></div><div class="bstats"><span><i style="background:#ffc36b"></i><b>${list.length}</b> recipes</span><span><i style="background:#ff8a4c"></i><b>${ch}</b> chapters</span><span><i style="background:#9ad07a"></i><b>${veg}</b> vegetarian</span></div></div></div>`}
 /* ---------- recipe ---------- */
 function recipe(id){
   const r=all().find(x=>x.id===id);if(!r){$('#view').innerHTML='<p class="empty">That recipe isn’t here. <a href="#">Back to all recipes</a></p>';return}
@@ -546,8 +698,9 @@ $('#devF').onsubmit=e=>{e.preventDefault();if(cyrb('ck|'+$('#devCode').value.tri
 
 /* ---------- routing ---------- */
 let lastHash=null;
-function route(){const h=location.hash.slice(1);const same=h===lastHash;lastHash=h;
-  if(h.startsWith('r-'))recipe(h.slice(2));else if(h==='add'){$('#q').value='';editor(null)}else if(h.startsWith('edit-'))editor(h.slice(5));else if(h==='shop')shop();else home();
+function route(){buildMenus();const h=location.hash.slice(1);const same=h===lastHash;lastHash=h;
+  if(h.startsWith('r-'))recipe(h.slice(2));else if(h==='add'){$('#q').value='';editor(null)}else if(h.startsWith('edit-'))editor(h.slice(5));else if(h==='shop')shop();else if(h==='about')about();else if(h.startsWith('c-'))collection(h.slice(2));else home();
+  document.querySelectorAll('.mainnav .top-a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
   if(!same)scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 $('#q').addEventListener('input',()=>{if(location.hash&&location.hash!=='#'){history.replaceState(null,'',location.pathname+location.search);lastHash=''}home()});
