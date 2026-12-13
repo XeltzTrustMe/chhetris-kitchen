@@ -311,6 +311,15 @@ ul.ing li,ol.steps li,.extras aside,.stats,.mynotes{break-inside:avoid}
 .mynotes .ptext{display:block;white-space:pre-wrap;border:1.5px dashed var(--line);border-radius:12px;padding:8px 12px}
 .pfoot{display:block;text-align:center;font-size:9.5pt;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:10px}
 }
+.likeB .lk{font-weight:700}.likeB .lk:before{content:"\00b7\00a0";font-weight:400}.likeB[aria-pressed=true]{color:var(--orange);border-color:var(--orange)}
+.comments{margin-top:26px}.cm-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.cm-list>li:not(.note){background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.cm-list p{margin:4px 0 0;white-space:pre-wrap;line-height:1.5}.cm-h{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.cm-h span{font-size:13px;color:var(--muted)}
+.cm-r{margin:8px 0 0 14px;padding-left:10px;border-left:3px solid var(--orange)}.cm-r b{font-size:14px;color:var(--orange)}
+.cm-f{display:grid;gap:8px;max-width:640px}.cm-f input,.cm-f textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px}
+.cm-f .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.cm-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cm-row .note{margin:0}
+.adm-pg .acts{justify-content:flex-start;margin:8px 0}.adm-pg h2{font-family:var(--d);font-size:32px;margin:10px 0}.adm-pg a:not(.btn){color:var(--orange)}.liked{line-height:2}
+@media print{.comments{display:none}}
 </style>
 </head>
 <body>
@@ -529,7 +538,7 @@ function recipe(id){
   <section class="hero"><div class="intro"><div class="eyebrow">${esc(r.chapter||'')}${r.no?' · No. '+String(r.no).padStart(2,'0'):''}</div>
   ${r.tag?`<p class="tag">${esc(r.tag)}</p>`:''}<h2>${esc(r.title)}</h2><div class="ribbon">Homemade goodness</div>
   ${r.lede?`<p class="lede">${esc(r.lede)}</p>`:''}<p class="ponly note">Makes ${esc(+target.toFixed(2))} ${esc(r.unit||'')}${k!==1?' (scaled ×'+(+k.toFixed(2))+' from the original '+esc(r.serves)+')':''}</p>
-  <div class="acts"><button class="btn" id="favB">${st.fav.includes(id)?'♥ Favourite':'♡ Favourite'}</button><button class="btn" id="cookB">${document.body.classList.contains('cook')?'Stop cooking mode':'Cooking mode'}</button><button class="btn" id="sbsB">Step by step</button><button class="btn" id="shopAdd">Add to shopping list</button><button class="btn" id="shareB">Share</button><button class="btn" id="printB">Print</button>
+  <div class="acts">${CK.likeBtn(id)}<button class="btn" id="favB">${st.fav.includes(id)?'♥ Favourite':'♡ Favourite'}</button><button class="btn" id="cookB">${document.body.classList.contains('cook')?'Stop cooking mode':'Cooking mode'}</button><button class="btn" id="sbsB">Step by step</button><button class="btn" id="shopAdd">Add to shopping list</button><button class="btn" id="shareB">Share</button><button class="btn" id="printB">Print</button>
   ${canWrite?`<a class="btn" href="#edit-${esc(id)}">Edit</a>`:''}${BOOK[id]&&!LOCAL?`<a class="btn" href="https://claude.ai/artifact/${BOOK[id]}">Recipe card page</a>`:''}</div></div>
   <div><div class="gal${ph.length+(assets?1:0)<2?' single':''}" id="gal">${ph.map((p,i)=>`<figure><img src="${esc(p.src)}" alt="${esc(r.title)} photo ${i+1}">${p.asset&&canWrite?`<button class="del" data-del="${esc(p.asset)}">Remove</button>`:''}</figure>`).join('')}
   ${assets?`<label class="addph" for="phFile" id="addPh">+ Add photos of this dish</label>`:''}</div>
@@ -551,9 +560,10 @@ function recipe(id){
   if(r.tip||(r.notes&&r.notes.length))h+=`<div class="extras">${r.tip?`<aside><h4>Tip</h4><p style="margin:0">${esc(r.tip)}</p></aside>`:'<span></span>'}${r.notes&&r.notes.length?`<aside><h4>Notes</h4><ul>${r.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside>`:''}</div>`;
   const mn=(st.notes||{})[id]||'';
   h+=`<section class="mynotes${mn.trim()?'':' empty-notes'}"><h3 class="banner">My notes</h3><textarea id="myN" placeholder="Your own notes for next time: less sugar, baked 5 minutes longer, family loved it…" aria-label="My notes">${esc(mn)}</textarea><div class="ptext ponly">${esc(mn)}</div><p class="note" id="myNs">Saved on this device only.</p></section>`;
+  h+=CK.commentsHtml();
   if(r.stats&&r.stats.length)h+=`<dl class="stats">${r.stats.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;else h+='<div style="height:40px"></div>';
   {const s=socials();h+=`<div class="pfoot ponly">Chhetris Kitchen · ${esc(SITE_URL.replace('https://',''))}${s.length?' · '+s.map(([k,l,u])=>esc(l)+' '+esc(handle(u))).join(' · '):''}</div>`}
-  $('#view').innerHTML=h;
+  $('#view').innerHTML=h;CK.mount(id);
   const setT=v=>{v=Math.max(.5,Math.round(v*100)/100);scale[id]=v;const y=scrollY;recipe(id);scrollTo(0,y)};
   $('#minus').onclick=()=>setT(Math.max(1,Math.ceil(target)-1));$('#plus').onclick=()=>setT(Math.floor(target)+1);
   $('#srv').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setT(v)};
@@ -759,12 +769,124 @@ $('#devNo').onclick=()=>$('#devDlg').close();
 $('#devF').onsubmit=e=>{e.preventDefault();if(cyrb('ck|'+$('#devCode').value.trim())!==DEV_HASH){$('#devErr').textContent='That code is not right.';return}
   $('#devDlg').close();devMode(true)};
 
+/* ---------- visitor stats, likes and comments ---------- */
+/* stats: GoatCounter site code (https://<code>.goatcounter.com). fb: Firebase project id + web API key (public, not a secret).
+   Leave a value empty to switch that feature off. */
+const COMMUNITY={stats:'chhetriskitchen',fb:{project:'',key:''}};
+const CK=(()=>{
+  const C=COMMUNITY,APP=!!window.AndroidApp,on=!!(C.fb.project&&C.fb.key);
+  const base=()=>`https://firestore.googleapis.com/v1/projects/${C.fb.project}/databases/(default)/documents`;
+  const docName=p=>`projects/${C.fb.project}/databases/(default)/documents/${p}`;
+  const q=u=>u+(u.includes('?')?'&':'?')+'key='+encodeURIComponent(C.fb.key);
+  let token=null;
+  async function call(path,opt={}){const h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
+    const res=await fetch(q(base()+path),{...opt,headers:h});if(res.status===404)return null;
+    if(!res.ok)throw new Error('HTTP '+res.status);const t=await res.text();return t?JSON.parse(t):{}}
+  const val=v=>v==null?null:'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'booleanValue'in v?v.booleanValue:'timestampValue'in v?v.timestampValue:null;
+  const fields=d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields||{})o[k]=val(d.fields[k]);return o};
+  const query=(filters,limit=300)=>call(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'comments'}],
+    where:{compositeFilter:{op:'AND',filters:filters.map(([f,v])=>({fieldFilter:{field:{fieldPath:f},op:'EQUAL',value:typeof v==='boolean'?{booleanValue:v}:{stringValue:v}}}))}},limit}})})
+    .then(a=>(a||[]).filter(x=>x.document).map(x=>fields(x.document)).sort((a,b)=>(a.ts||'').localeCompare(b.ts||'')));
+
+  /* visitor stats: one GoatCounter hit per page; no cookies, nothing personal stored */
+  let lastPath=null;
+  function count(path,title){
+    if(!C.stats||(!APP&&!/chhetriskitchen\.com$|github\.io$/.test(location.hostname)))return;
+    path=(APP?'/app':'')+path;if(path===lastPath)return;lastPath=path;
+    const p=new URLSearchParams({p:path,t:title||'Chhetris Kitchen',r:APP?'':document.referrer,s:[screen.width,screen.height,devicePixelRatio||1].join(','),rnd:Math.random().toString(36).slice(2)});
+    if(navigator.webdriver)p.set('b','100');
+    try{const i=new Image();i.src=`https://${C.stats}.goatcounter.com/count?`+p}catch(e){}}
+  function view(h,all){
+    if(h.startsWith('r-')){const r=all.find(x=>x.id===h.slice(2));count('/r/'+h.slice(2),r?r.title:'Recipe')}
+    else if(h.startsWith('c-'))count('/c/'+h.slice(2),'Collection: '+h.slice(2));
+    else if(h==='about')count('/about','About us');
+    else if(h===''||h==='/')count('/','Home')}
+
+  /* likes */
+  const liked=()=>{try{return JSON.parse(localStorage.getItem('ck-liked')||'[]')}catch(e){return[]}};
+  const likeCache={};
+  async function likes(id){if(id in likeCache)return likeCache[id];const d=await call('/likes/'+encodeURIComponent(id)).catch(()=>null);return likeCache[id]=d&&d.fields?val(d.fields.n)||0:0}
+  async function allLikes(){const d=await call('/likes?pageSize=300').catch(()=>null);const o={};for(const x of (d&&d.documents)||[]){const f=fields(x);o[f.id]=f.n||0;likeCache[f.id]=f.n||0}return o}
+  function likeBtn(id){return on?`<button class="btn likeB" id="likeB" aria-pressed="${liked().includes(id)}">${liked().includes(id)?'❤':'♡'} Like<span class="lk"></span></button>`:''}
+  function paintLike(b,id,n){const me=liked().includes(id);b.setAttribute('aria-pressed',me);b.innerHTML=`${me?'❤':'♡'} Like${n?`<span class="lk">${n}</span>`:''}`}
+  async function bindLike(id){const b=document.getElementById('likeB');if(!b)return;
+    likes(id).then(n=>paintLike(b,id,n));
+    b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const was=liked().includes(id),d=was?-1:1;
+      const L=liked().filter(x=>x!==id);if(!was)L.push(id);localStorage.setItem('ck-liked',JSON.stringify(L));
+      likeCache[id]=Math.max(0,(likeCache[id]||0)+d);paintLike(b,id,likeCache[id]);
+      try{await call(':commit',{method:'POST',body:JSON.stringify({writes:[{transform:{document:docName('likes/'+id),fieldTransforms:[{fieldPath:'n',increment:{integerValue:String(d)}}]}}]})})}
+      catch(e){/* undo on failure */localStorage.setItem('ck-liked',JSON.stringify(was?[...L,id]:L.filter(x=>x!==id)));likeCache[id]-=d;paintLike(b,id,likeCache[id])}
+      b.disabled=false}}
+
+  /* comments */
+  const when=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}};
+  const cmItem=c=>`<li><div class="cm-h"><b>${esc(c.name)}</b><span>${esc(when(c.ts))}</span></div><p>${esc(c.text)}</p>${c.reply?`<div class="cm-r"><b>Chhetris Kitchen</b><p>${esc(c.reply)}</p></div>`:''}</li>`;
+  function commentsHtml(){return on?`<section class="comments noprint" id="cmts"><h3 class="banner">Comments</h3><ul class="cm-list" id="cmList"><li class="note">Loading comments…</li></ul>
+    <form id="cmF" class="cm-f"><label class="lbl" for="cmT">Tried this recipe? Tell us how it went</label>
+    <input id="cmN" maxlength="40" placeholder="Your name" autocomplete="name" required aria-label="Your name">
+    <textarea id="cmT" maxlength="1000" rows="3" placeholder="Your comment" required aria-label="Your comment"></textarea>
+    <input id="cmW" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" placeholder="Leave empty">
+    <div class="cm-row"><button class="btn pri" id="cmB">Post comment</button><span class="note" id="cmS">Comments appear once Chhetris Kitchen has approved them.</span></div></form></section>`:''}
+  const cmCache={};
+  async function bindComments(id){const list=document.getElementById('cmList');if(!list)return;
+    const ck=cmCache[id];if(!ck||Date.now()-ck.t>60000)cmCache[id]={t:Date.now(),p:query([['r',id],['ok',true]])};
+    cmCache[id].p.then(a=>{list.innerHTML=a.length?a.map(cmItem).join(''):'<li class="note">No comments yet. Be the first!</li>'})
+      .catch(()=>{list.innerHTML='<li class="note">Comments could not load right now.</li>'});
+    try{document.getElementById('cmN').value=localStorage.getItem('ck-name')||''}catch(e){}
+    document.getElementById('cmF').onsubmit=async e=>{e.preventDefault();const s=document.getElementById('cmS'),b=document.getElementById('cmB');
+      const name=document.getElementById('cmN').value.trim().slice(0,40),text=document.getElementById('cmT').value.trim().slice(0,1000);
+      if(!name||!text)return;if(document.getElementById('cmW').value){s.textContent='Thank you!';return}
+      const lastT=+localStorage.getItem('ck-cmt-t')||0;if(Date.now()-lastT<30000){s.textContent='Please wait a moment before posting again.';return}
+      b.disabled=true;s.textContent='Sending…';
+      const cid=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('');
+      try{await call(':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:docName('comments/'+cid),fields:{r:{stringValue:id},name:{stringValue:name},text:{stringValue:text},ok:{booleanValue:false}}},
+          currentDocument:{exists:false},updateTransforms:[{fieldPath:'ts',setToServerValue:'REQUEST_TIME'}]}]})});
+        localStorage.setItem('ck-name',name);localStorage.setItem('ck-cmt-t',Date.now());document.getElementById('cmT').value='';
+        s.textContent='Thank you! Your comment will appear once it has been approved.'}
+      catch(err){s.textContent='Sorry, your comment could not be sent. Please try again.'}
+      b.disabled=false}}
+  function mount(id){if(!on)return;bindLike(id);bindComments(id)}
+
+  /* owner page (#admin): approve or delete comments, see likes. Sign-in with the owner's Google account. */
+  const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  let unsub=null;
+  async function admin(view,all){
+    const statsLink=C.stats?`<a class="btn" href="https://${C.stats}.goatcounter.com" target="_blank" rel="noopener">Open visitor stats</a>`:'';
+    view.innerHTML=`<div class="adm-pg"><div class="back"><a class="btn" href="#">← All recipes</a></div><h2>Owner page</h2><div class="acts">${statsLink}</div><div id="adm"><p class="note">${on?'Signing in…':'Likes and comments are not switched on yet.'}</p></div></div>`;
+    if(!on||APP)return;const box=document.getElementById('adm');
+    try{if(!window.firebase){await loadJs('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');await loadJs('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js')}
+      if(!firebase.apps.length)firebase.initializeApp({apiKey:C.fb.key,authDomain:C.fb.project+'.firebaseapp.com',projectId:C.fb.project})}
+    catch(e){box.innerHTML='<p class="note">Could not load the sign-in. Check your connection and reload.</p>';return}
+    const auth=firebase.auth();
+    const draw=async u=>{if(!u){box.innerHTML='<p class="note">Sign in with the Google account that owns the Chhetris Kitchen Firebase project.</p><button class="btn pri" id="admIn">Sign in with Google</button>';
+        document.getElementById('admIn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));token=null;return}
+      token=await u.getIdToken();box.innerHTML='<p class="note">Loading…</p>';
+      let pend,live,lk;try{[pend,live,lk]=await Promise.all([query([['ok',false]]),query([['ok',true]]),allLikes()])}
+      catch(e){box.innerHTML=`<p class="note">Signed in as ${esc(u.email)}, but this account can’t manage comments.</p><button class="btn" id="admOut">Sign out</button>`;document.getElementById('admOut').onclick=()=>auth.signOut();return}
+      const title=id=>{const r=all.find(x=>x.id===id);return r?r.title:id};
+      const row=(c,p)=>`<li data-c="${esc(c.id)}"><div class="cm-h"><b>${esc(c.name)}</b><span>on <a href="#r-${esc(c.r)}">${esc(title(c.r))}</a> · ${esc(when(c.ts))}</span></div><p>${esc(c.text)}</p>
+        ${c.reply?`<div class="cm-r"><b>Your reply</b><p>${esc(c.reply)}</p></div>`:''}<div class="acts">${p?'<button class="btn pri" data-a="ok">Approve</button>':''}<button class="btn" data-a="reply">${c.reply?'Edit reply':'Reply'}</button><button class="btn" data-a="del">Delete</button></div></li>`;
+      const top=Object.entries(lk).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+      box.innerHTML=`<p class="note">Signed in as ${esc(u.email)} · <a href="#admin" id="admOut">Sign out</a></p>
+        <h3 class="banner">Waiting for approval (${pend.length})</h3><ul class="cm-list adm">${pend.map(c=>row(c,1)).join('')||'<li class="note">Nothing waiting.</li>'}</ul>
+        <h3 class="banner">Published comments (${live.length})</h3><ul class="cm-list adm">${live.slice().reverse().map(c=>row(c,0)).join('')||'<li class="note">None yet.</li>'}</ul>
+        <h3 class="banner">Most liked</h3><ol class="liked">${top.map(([id,n])=>`<li><a href="#r-${esc(id)}">${esc(title(id))}</a> <b>❤ ${n}</b></li>`).join('')||'<li class="note">No likes yet.</li>'}</ol>`;
+      document.getElementById('admOut').onclick=e=>{e.preventDefault();auth.signOut()};
+      box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const li=b.closest('[data-c]'),cid=li.dataset.c,a=b.dataset.a;token=await u.getIdToken();
+        try{if(a==='ok')await call('/comments/'+cid+'?updateMask.fieldPaths=ok',{method:'PATCH',body:JSON.stringify({fields:{ok:{booleanValue:true}}})});
+          else if(a==='del'){if(!await ask('Delete this comment for good?'))return;await call('/comments/'+cid,{method:'DELETE'})}
+          else{const c=[...pend,...live].find(x=>x.id===cid);const t=prompt('Your reply (shown under the comment):',c.reply||'');if(t===null)return;
+            await call('/comments/'+cid+'?updateMask.fieldPaths=reply',{method:'PATCH',body:JSON.stringify({fields:{reply:{stringValue:t.trim().slice(0,1000)}}})})}
+          draw(u)}catch(e){alert('That did not work: '+e.message)}})};
+    if(unsub)unsub();unsub=auth.onAuthStateChanged(u=>{if(location.hash==='#admin')draw(u)})}
+  return{on,view,likeBtn,commentsHtml,mount,admin,allLikes}})();
+
 /* ---------- routing ---------- */
 let lastHash=null;
 function route(){buildMenus();const h=location.hash.slice(1);const same=h===lastHash;lastHash=h;
-  if(h.startsWith('r-'))recipe(h.slice(2));else if(h==='add'){$('#q').value='';editor(null)}else if(h.startsWith('edit-'))editor(h.slice(5));else if(h==='shop')shop();else if(h==='about')about();else if(h.startsWith('c-'))collection(h.slice(2));else home();
+  if(h.startsWith('r-'))recipe(h.slice(2));else if(h==='add'){$('#q').value='';editor(null)}else if(h.startsWith('edit-'))editor(h.slice(5));else if(h==='shop')shop();else if(h==='about')about();else if(h==='admin')CK.admin($('#view'),all());else if(h.startsWith('c-'))collection(h.slice(2));else home();
   document.querySelectorAll('.mainnav .top-a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
-  if(!same)scrollTo(0,0)}
+  if(!same){scrollTo(0,0);try{CK.view(h,all())}catch(e){}}}
 window.addEventListener('hashchange',route);
 $('#q').addEventListener('input',()=>{if(location.hash&&location.hash!=='#'){history.replaceState(null,'',location.pathname+location.search);lastHash=''}home()});
 $('#view').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c){filter=c.dataset.f;home()}});
