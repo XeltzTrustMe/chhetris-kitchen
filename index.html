@@ -81,6 +81,7 @@ header .btn.pri{background:var(--on);color:var(--orange);border-color:var(--on)}
 .step button{width:44px;height:44px;border-radius:50%;border:0;background:var(--orange);color:var(--on);font-size:22px;font-weight:700}
 .step input{width:76px;height:44px;text-align:center;font-size:22px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .mult{display:flex;gap:6px;flex-wrap:wrap}
+.units{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.units .lbl{margin:0 4px 0 0}.units .chip{min-height:36px;padding:0 11px;font-size:13px}@media(max-width:480px){.units .lbl{display:none}}
 .mult .chip{min-width:48px}
 .note{font-size:13px;color:var(--muted);margin:6px 0 0}
 .nut{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -385,6 +386,45 @@ function scaleQty(q,k){
   const u=m[4]||'';let out=(m[1]||'')+fmt(num(m[2])*k,u);if(m[3])out+='–'+fmt(num(m[3])*k,u);return out+u}
 const RN=new RegExp('('+NUM+')(?:\\s*(–|-)\\s*('+NUM+'))?(\\s*(?:g|gms|ml|oz|kg|cups?|tbsp|tsp|litre)\\b)','g');
 const scaleName=(n,k)=>k===1?n:n.replace(RN,(a,x,d,y,u)=>fmt(num(x)*k,u)+(y?'–'+fmt(num(y)*k,u):'')+u);
+/* ---------- grams <-> cups & spoons (standard 240 ml cup) ---------- */
+let units=(()=>{try{return localStorage.getItem('ck-units')||'orig'}catch(e){return'orig'}})();
+const setUnits=u=>{units=u;try{localStorage.setItem('ck-units',u)}catch(e){}};
+const DENS0=[[/cream of tartar/,150],[/puree|purée|pulp/,250],[/grated carrot/,105],[/filling|crush/,240],[/\bsalt\b/,288],[/baking powder/,192],[/baking soda|\bsoda\b/,220],[/vanilla|extract|essence/,208],[/\bwater\b/,240],[/sugar ?free|natura|stevia/,96]];
+const DENS1=/powder|masala|cinnamon|dalchini|cumin|jeera|turmeric|haldi|chill?i|paprika|cardamom|elaichi|nutmeg|pepper|ajwain|spice|herbs|oregano|thyme/;
+const LIQ=/\b(milk|water|oil|juice|vinegar|extract|essence|syrup|cream|rose water|kewra|buttermilk|stock)\b/;
+const bare=n=>n.toLowerCase().replace(/\([^)]*\)/g,' ');
+const isLiq=nm=>LIQ.test(nm)&&!/powder|cheese|sour cream|condensed|ice cream|tartar/.test(nm);
+function cupG(name){const nm=bare(name);for(const[re,c]of DENS0)if(re.test(nm))return c;
+  const f=FOOD.find(x=>x[0].test(nm));if(f&&f[2].cup)return f[2].cup;if(DENS1.test(nm))return 110;if(isLiq(nm))return 240;return null}
+const VOL={cup:240,cups:240,tbsp:15,tablespoon:15,tablespoons:15,tsp:5,teaspoon:5,teaspoons:5,ml:1,l:1000,litre:1000,litres:1000,liter:1000,liters:1000};
+const MASS={g:1,gm:1,gms:1,gram:1,grams:1,kg:1000,oz:28.35};
+const RU=/^\s*(cups?|tbsp|tablespoons?|tsp|teaspoons?|ml|l|litres?|liters?|g|gms?|grams?|kg|oz)\b\.?(.*)$/i;
+function nearFrac(v,fr){const w=Math.floor(v),f=v-w;let b=0,bd=9;for(const x of[0,...fr,1])if(Math.abs(f-x)<bd){bd=Math.abs(f-x);b=x}
+  const W=w+(b===1?1:0),g=b===1?0:b,FS={.125:'⅛',.25:'¼',.5:'½',.75:'¾'};const fs=g?(FS[g]||(Math.abs(g-1/3)<1e-6?'⅓':'⅔')):'';return{v:W+g,s:(W?String(W):'')+fs||'0'}}
+function spoons(cups){
+  if(cups>=.25){const r=nearFrac(cups,cups>=10?[]:[.25,1/3,.5,2/3,.75]);return r.s+' '+(r.v>1?'cups':'cup')}
+  const tb=cups*16;if(tb>=1){const r=nearFrac(tb,[.5]);return r.v>=4?'¼ cup':r.s+' tbsp'}
+  const ts=cups*48;if(ts<.1)return'pinch';return nearFrac(ts,ts<.25?[.125,.25]:[.25,.5,.75]).s+' tsp'}
+function metricOut(v,liq){if(!liq&&v>=1000)return(Math.round(v/100)/10)+' kg';if(liq&&v>=1000)return(Math.round(v/50)/20)+' litre';return fmt(v,'g')+(liq?' ml':' g')}
+function convOne(n,u,name){/* returns text for amount n in unit u, or null */
+  u=u.toLowerCase();const nm=bare(name),liq=isLiq(nm),c=cupG(name);
+  if(units==='g'){if(!VOL[u]||MASS[u])return null;const ml=n*VOL[u];if(liq)return metricOut(ml,true);if(!c)return null;return metricOut(ml*c/240,false)}
+  if(units==='cup'){if(VOL[u]&&!/^(ml|l|lit)/.test(u))return null;
+    let cups;if(VOL[u])cups=n*VOL[u]/240;else if(MASS[u]){if(!c)return null;cups=n*MASS[u]/c}else return null;return spoons(cups)}
+  return null}
+function unitQty(q,name,k){
+  const plain=()=>scaleQty(q,k);if(units==='orig'||!q)return plain();
+  const m=q.match(RQ);if(!m)return plain();
+  const tail=m[4]||'';
+  // compound like "1 cup + 3 tbsp": add up, only for grams
+  const cm=tail.match(new RegExp('^\\s*(cups?|tbsp|tsp)\\s*\\+\\s*('+NUM+')\\s*(cups?|tbsp|tsp)\\s*$','i'));
+  if(cm){if(units!=='g'||/\band\b/i.test(name))return plain();const tot=num(m[2])*VOL[cm[1].toLowerCase()]+num(cm[2])*VOL[cm[3].toLowerCase()];const o=convOne(tot*k/15,'tbsp',name);return o?(m[1]||'')+o:plain()}
+  const um=tail.match(RU);if(!um)return plain();
+  const a=convOne(num(m[2])*k,um[1],name);if(!a)return plain();
+  let out=a;if(m[3]){const b=convOne(num(m[3])*k,um[1],name);if(!b)return plain();
+    const ua=a.replace(/^[\d.½¼¾⅓⅔⅛]+\s*/,''),ub=b.replace(/^[\d.½¼¾⅓⅔⅛]+\s*/,'');
+    out=ua===ub||ua+'s'===ub?a.slice(0,a.length-ua.length).trim()+'–'+b:a+'–'+b}
+  return (m[1]||'')+out+um[2]}
 function splitLine(line){
   if(line.includes('|')){const[a,...b]=line.split('|');return[a.trim(),b.join('|').trim()]}
   const m=line.match(new RegExp('^((?:~\\s*)?'+NUM+'(?:\\s*(?:–|-|to)\\s*'+NUM+')?\\s*(?:g|gms?|grams?|kg|ml|l|litres?|oz|cups?|tbsp|tsp|tablespoons?|teaspoons?|pinch|inch|nos|large|medium|small|cloves?|slices?|bowl|handful)?\\.?)\\s+(.+)$','i'));
@@ -501,10 +541,10 @@ function recipe(id){
   <div><div class="lbl">Nutrition per ${esc(/^people$/i.test(r.unit)?'person':(r.unit||'serving').replace(/s$/,''))}</div>
   ${n.kcal?`<div class="nut"><div><b>${per(n.kcal)}</b><span>kcal</span></div><div><b>${per(n.protein)}g</b><span>protein</span></div><div><b>${per(n.carbs)}g</b><span>carbs</span></div><div><b>${per(n.fat)}g</b><span>fat</span></div><div><b>${per(n.sugar)}g</b><span>sugar</span></div></div>
   <p class="note">Whole batch at this size: <b>${Math.round(n.kcal*k).toLocaleString()} kcal</b>. Estimated from standard values for each ingredient.</p>`:`<p class="note">No nutrition yet.${canWrite?` <a href="#edit-${esc(id)}">Add or estimate it</a>.`:''}</p>`}</div></section>
-  <div class="body"><section><h3 class="banner">Ingredients</h3><div class="box">`;
+  <div class="body"><section><h3 class="banner">Ingredients</h3><div class="units noprint" role="group" aria-label="Show amounts in"><span class="lbl">Show in</span>${[['orig','As written'],['g','Grams'],['cup','Cups & spoons']].map(([u,l])=>`<button class="chip" data-u="${u}" aria-pressed="${units===u}">${l}</button>`).join('')}</div><div class="box">`;
   (r.ing||[]).forEach((g,gi)=>{h+=`<div class="group">${g.g?`<h4>${esc(g.g)}</h4>`:''}<ul class="ing">`+g.items.map((it,ii)=>{const key='i'+gi+'-'+ii;
-    return `<li data-k="${key}" class="${dn[key]?'done':''}"><span class="qty">${esc(scaleQty(it[0],k))}</span><span>${esc(scaleName(it[1],k))}</span></li>`}).join('')+'</ul></div>'});
-  h+=`</div><p class="note">Tap an ingredient or step to tick it off.</p></section><section><h3 class="banner">Method</h3><ol class="steps">`;
+    return `<li data-k="${key}" class="${dn[key]?'done':''}"><span class="qty">${esc(unitQty(it[0],it[1],k))}</span><span>${esc(scaleName(it[1],k))}</span></li>`}).join('')+'</ul></div>'});
+  h+=`</div><p class="note">Tap an ingredient or step to tick it off.${units!=='orig'?' Converted amounts use a standard 240 ml cup and are approximate; liquids show in ml.':''}</p></section><section><h3 class="banner">Method</h3><ol class="steps">`;
   (r.steps||[]).forEach((s,i)=>{const key='s'+i;const tm=timerOf(s[1]);
     h+=`<li data-k="${key}" class="${dn[key]?'done':''}"><span class="n">${i+1}</span><div>${s[0]?`<h5>${esc(s[0])}</h5>`:''}<p>${esc(s[1])}</p>${tm?`<button class="tmr" data-t="${tm.sec}" data-l="${esc((s[0]||'Step '+(i+1))+' · '+r.title)}">⏱ Start ${esc(tm.label)} timer</button>`:''}</div></li>`});
   h+='</ol></section></div>';
@@ -518,6 +558,7 @@ function recipe(id){
   $('#minus').onclick=()=>setT(Math.max(1,Math.ceil(target)-1));$('#plus').onclick=()=>setT(Math.floor(target)+1);
   $('#srv').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setT(v)};
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setT(r.serves*+b.dataset.m));
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{setUnits(b.dataset.u);const y=scrollY;recipe(id);scrollTo(0,y)});
   document.querySelectorAll('[data-k]').forEach(li=>li.onclick=e=>{if(e.target.closest('button'))return;dn[li.dataset.k]=!dn[li.dataset.k];li.classList.toggle('done')});
   document.querySelectorAll('.tmr').forEach(b=>b.onclick=()=>startTimer(+b.dataset.t,b.dataset.l));
   $('#favB').onclick=()=>{st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];saveSt();recipe(id)};
@@ -525,12 +566,12 @@ function recipe(id){
   $('#sbsB').onclick=()=>stepByStep(r,0);
   $('#printB').onclick=()=>{try{if(window.AndroidApp&&AndroidApp.print)AndroidApp.print(r.title+' · Chhetris Kitchen');else window.print()}catch(e){window.print()}};
   $('#shareB').onclick=async()=>{const url=SITE_URL+'#r-'+id;
-    const txt=`${r.title} (Chhetris Kitchen)\nMakes ${+target.toFixed(2)} ${r.unit||''}\n\nIngredients:\n`+(r.ing||[]).map(g=>(g.g?g.g+':\n':'')+g.items.map(it=>'• '+(scaleQty(it[0],k)+' '+scaleName(it[1],k)).trim()).join('\n')).join('\n')+`\n\nFull recipe: ${url}`;
+    const txt=`${r.title} (Chhetris Kitchen)\nMakes ${+target.toFixed(2)} ${r.unit||''}\n\nIngredients:\n`+(r.ing||[]).map(g=>(g.g?g.g+':\n':'')+g.items.map(it=>'• '+(unitQty(it[0],it[1],k)+' '+scaleName(it[1],k)).trim()).join('\n')).join('\n')+`\n\nFull recipe: ${url}`;
     try{if(window.AndroidApp&&AndroidApp.share){AndroidApp.share(txt);return}if(navigator.share){await navigator.share({title:r.title,text:txt});return}
       await navigator.clipboard.writeText(txt);$('#shareB').textContent='Copied ✓'}catch(e){if(e&&e.name!=='AbortError')$('#shareB').textContent='Sharing not allowed here'}};
   $('#myN').oninput=e=>{st.notes={...(st.notes||{}),[id]:e.target.value};if(!e.target.value.trim())delete st.notes[id];saveSt();
     e.target.closest('.mynotes').classList.toggle('empty-notes',!e.target.value.trim());e.target.nextElementSibling.textContent=e.target.value;$('#myNs').textContent='Saved ✓ on this device only.'};
-  $('#shopAdd').onclick=()=>{const items=(r.ing||[]).flatMap(g=>g.items.map(it=>({t:(scaleQty(it[0],k)+' '+scaleName(it[1],k)).trim(),from:r.title,done:false})));st.shop=[...st.shop,...items];saveSt();$('#shopAdd').textContent='Added ✓ '+items.length+' items'};
+  $('#shopAdd').onclick=()=>{const items=(r.ing||[]).flatMap(g=>g.items.map(it=>({t:(unitQty(it[0],it[1],k)+' '+scaleName(it[1],k)).trim(),from:r.title,done:false})));st.shop=[...st.shop,...items];saveSt();$('#shopAdd').textContent='Added ✓ '+items.length+' items'};
   const gal=$('#gal');const go=d=>gal.scrollBy({left:d*gal.clientWidth*.9,behavior:'smooth'});
   if($('#gp')){$('#gp').onclick=()=>go(-1);$('#gn').onclick=()=>go(1)}
   if($('#addPh'))photoTarget=id;
