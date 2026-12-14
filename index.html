@@ -786,7 +786,7 @@ $('#devF').onsubmit=e=>{e.preventDefault();if(cyrb('ck|'+$('#devCode').value.tri
 /* ---------- visitor stats, likes and comments ---------- */
 /* stats: GoatCounter site code (https://<code>.goatcounter.com). fb: Firebase project id + web API key (public, not a secret).
    Leave a value empty to switch that feature off. */
-const COMMUNITY={stats:'chhetriskitchen',fb:{project:'',key:''}};
+const COMMUNITY={stats:'chhetriskitchen',fb:{project:'chhetriskitchen',key:'AIzaSyDu_GeW9HBvcBers0W0G0jK4VaeO_sRpNk'}};
 const CK=(()=>{
   const C=COMMUNITY,APP=!!window.AndroidApp,on=!!(C.fb.project&&C.fb.key);
   const base=()=>`https://firestore.googleapis.com/v1/projects/${C.fb.project}/databases/(default)/documents`;
