@@ -564,7 +564,7 @@ function recipe(id){
   h+=`<section class="mynotes${mn.trim()?'':' empty-notes'}"><h3 class="banner">My notes</h3><textarea id="myN" placeholder="Your own notes for next time: less sugar, baked 5 minutes longer, family loved it…" aria-label="My notes">${esc(mn)}</textarea><div class="ptext ponly">${esc(mn)}</div><p class="note" id="myNs">Saved on this device only.</p></section>`;
   h+=CK.commentsHtml();
   if(r.stats&&r.stats.length)h+=`<dl class="stats">${r.stats.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;else h+='<div style="height:40px"></div>';
-  {const s=socials();h+=`<div class="pfoot ponly">Chhetris Kitchen · ${esc(SITE_URL.replace('https://',''))}${s.length?' · '+s.map(([k,l,u])=>esc(l)+' '+esc(handle(u))).join(' · '):''}</div>`}
+  {const s=socials();h+=`<div class="pfoot ponly">Chhetris Kitchen${s.length?' · '+s.map(([k,l,u])=>esc(l)+' '+esc(handle(u))).join(' · '):''}</div>`}
   $('#view').innerHTML=h;CK.mount(id);
   const setT=v=>{v=Math.max(.5,Math.round(v*100)/100);scale[id]=v;const y=scrollY;recipe(id);scrollTo(0,y)};
   $('#minus').onclick=()=>setT(Math.max(1,Math.ceil(target)-1));$('#plus').onclick=()=>setT(Math.floor(target)+1);
@@ -579,7 +579,9 @@ function recipe(id){
   $('#printB').onclick=()=>{try{if(window.AndroidApp&&AndroidApp.print){AndroidApp.print(r.title+' · Chhetris Kitchen');return}}catch(e){}
     // In-app browsers (Facebook, WhatsApp, Instagram, Gmail…) and iPhone home-screen shortcuts ignore window.print() silently.
     // A real print screen fires 'beforeprint'; if it doesn't, explain how to print instead of doing nothing.
-    if(/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|GSA\/|Line\/|Snapchat|LinkedInApp/.test(navigator.userAgent)){pdfBox(r,target,k,id);return}
+    // iPhone/iPad print always stamps the page link on the printout and ignores CSS, so they print our own PDF instead (share sheet -> Print).
+    const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(iOS||/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|GSA\/|Line\/|Snapchat|LinkedInApp/.test(navigator.userAgent)){pdfBox(r,target,k,id);return}
     let opened=false;const on=()=>{opened=true};const mq=matchMedia('print');addEventListener('beforeprint',on);addEventListener('afterprint',on);mq.addEventListener&&mq.addEventListener('change',on);
     const t0=Date.now();try{window.print()}catch(e){}if(Date.now()-t0>800)opened=true; // a blocking print dialog was shown
     setTimeout(()=>{removeEventListener('beforeprint',on);removeEventListener('afterprint',on);mq.removeEventListener&&mq.removeEventListener('change',on);if(!opened)pdfBox(r,target,k,id)},1200)};
@@ -781,7 +783,7 @@ async function recipePdf(r,target,k){
   const [logo,photo]=await Promise.all([pdfImg('img/logo-mark.png',240),r.allPhotos&&r.allPhotos[0]?pdfImg(r.allPhotos[0].src,900):null]);
   // header
   if(logo)pdf.addImage(logo.d,'JPEG',M,y,14,14*logo.h/logo.w);
-  font('times',16,'bold');col(BR);pdf.text('chhetris kitchen',M+17,y+7);font('helvetica',8);col(MU);pdf.text('chhetriskitchen.com',M+17,y+11.5);
+  font('times',16,'bold');col(BR);pdf.text('chhetris kitchen',M+17,y+9);
   pdf.setDrawColor(...OR);pdf.setLineWidth(.6);y+=17;pdf.line(M,y,W-M,y);y+=6;
   // title block (photo on the right)
   const pw=photo?62:0,tw=CW-(photo?pw+6:0),y0=y;
@@ -824,7 +826,7 @@ async function recipePdf(r,target,k){
   return pdf.output('blob')}
 function pdfName(r){return (r.title||'recipe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'-Chhetris-Kitchen.pdf'}
 // Shown when window.print() does nothing: build the PDF straight away so the tap on "Print / share PDF" can open the phone's share sheet (which has Print).
-function pdfBox(r,target,k,id){const d=$('#helpDlg');$('#helpMsg').textContent='This app can’t print web pages directly, so here’s the recipe as a PDF. Tap “Print or save PDF”, then choose Print (or Save to Files) from the menu.';
+function pdfBox(r,target,k,id){const d=$('#helpDlg');$('#helpMsg').textContent='Here’s the recipe as a clean printable PDF. Tap “Print or save PDF”, then choose Print (or Save to Files) from the menu.';
   const a=$('#helpActs');a.innerHTML='';a.hidden=false;
   const go=document.createElement('button');go.className='btn pri';go.id='pdfGo';go.textContent='Preparing PDF…';go.disabled=true;a.appendChild(go);
   const cp=document.createElement('button');cp.className='btn';cp.textContent='Copy recipe link';cp.onclick=async()=>{try{await navigator.clipboard.writeText(SITE_URL+'#r-'+id);cp.textContent='Copied ✓'}catch(e){prompt('Copy this:',SITE_URL+'#r-'+id)}};a.appendChild(cp);
